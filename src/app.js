@@ -1,6 +1,7 @@
 import express from 'express'
 import apiRouter from './route/api.js'
 import healthRouter from './route/health.js'
+import tasksRouter from './route/tasks.js'
 
 const app = express()
 
@@ -15,5 +16,6 @@ app.get('/', (req, res) => {
 
 app.use('/api', apiRouter)
 app.use('/api/health', healthRouter)
+app.use('/api/tasks', tasksRouter)
 
 export default app
