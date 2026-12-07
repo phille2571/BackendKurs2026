@@ -33,3 +33,40 @@ export async function addFilm({ title, year, rating, director_id }) {
   )
   return result.insertId
 }
+
+/**
+ * The films that match the filter, with their director, sorted by year. A filter that is not set does not limit
+ * the films, so filterFilms({}) gives all of them.
+ * @param {{ directorId?: number, minRating?: number, search?: string }} filter
+ * @returns {Promise<object[]>}
+ */
+export async function filterFilms(filter = {}) {
+  const where = []
+  const values = []
+  if (filter.directorId !== undefined) {
+    where.push('film.director_id = ?')
+    values.push(filter.directorId)
+  }
+
+  if (filter.minRating !== undefined) {
+    where.push('film.rating >= ?')
+    values.push(filter.minRating)
+  }
+
+  if (filter.search !== undefined) {
+    where.push('film.title LIKE ?')
+    values.push(`%${filter.search}%`)
+  }
+
+  let sql = `
+    SELECT film.id, film.title, film.year, film.rating, film.director_id, director.name AS director
+    FROM film
+    JOIN director ON film.director_id = director.id
+  `
+  if (where.length > 0) {
+    sql += ' WHERE ' + where.join(' AND ')
+  }
+  sql += ' ORDER BY film.year, film.title'
+  const [rows] = await pool.query(sql, values)
+  return rows
+}

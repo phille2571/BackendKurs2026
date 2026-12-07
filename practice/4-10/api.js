@@ -1,5 +1,5 @@
 import express from 'express'
-import { getFilms, getFilm, getDirectors, searchFilms } from '../3-30/film.js'
+import { filterFilms, getFilm, getDirectors } from '../3-30/film.js'
 
 const router = express.Router()
 
@@ -7,10 +7,6 @@ const router = express.Router()
 function toId(value) {
   return /^\d+$/.test(value) ? Number(value) : undefined
 }
-
-router.get('/films', async (req, res) => {
-  res.json(await getFilms())
-})
 
 router.get('/films/:id', async (req, res) => {
   const id = toId(req.params.id)
@@ -29,12 +25,26 @@ router.get('/directors', async (req, res) => {
   res.json(await getDirectors())
 })
 
-//Get /films
 router.get('/films', async (req, res) => {
-  if (req.query.search !== undefined) {
-    return res.json(await searchFilms(req.query.search))
+  const { director_id, min_rating, search } = req.query
+  const filter = {}
+
+  if (director_id !== undefined) {
+    filter.directorId = toId(director_id)
+    if (filter.directorId === undefined) {
+      return res.status(400).json({ error: 'director_id must be a whole number' })
+    }
   }
-  res.json(await getFilms())
+  if (min_rating !== undefined) {
+    filter.minRating = Number(min_rating)
+    if (min_rating === '' || Number.isNaN(filter.minRating)) {
+      return res.status(400).json({ error: 'min_rating must be a number' })
+    }
+  }
+  if (search !== undefined) {
+    filter.search = search
+  }
+  res.json(await filterFilms(filter))
 })
 
 export default router
