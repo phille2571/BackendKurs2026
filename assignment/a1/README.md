@@ -1,0 +1,1 @@
+mariadb from 13.0.2-MariaDB, client 15.2 for osx10.23 (arm64) using  EditLine wrapper 
