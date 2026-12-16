@@ -1,12 +1,31 @@
 import pool from './db.js'
 
-export async function getProducts() {
-  const [rows] = await pool.query(`
+export async function getProducts({ supplierId, maxQuantity } = {}) {
+  const conditions = []
+  const values = []
+
+  if (supplierId !== undefined) {
+    conditions.push('product.supplier_id = ?')
+    values.push(supplierId)
+  }
+
+  if (maxQuantity !== undefined) {
+    conditions.push('product.quantity <= ?')
+    values.push(maxQuantity)
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
+
+  const [rows] = await pool.query(
+    `
         SELECT product.id, product.name, product.description, product.price, product.quantity, product.supplier_id, supplier.name AS supplier
         FROM product
         JOIN supplier ON product.supplier_id = supplier.id
+        ${where}
         ORDER BY product.id
-`)
+`,
+    values
+  )
   return rows
 }
 

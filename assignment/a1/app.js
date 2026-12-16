@@ -6,7 +6,14 @@ const port = process.env.PORT ?? 3000
 const isWholeNumber = (value) => /^\d+$/.test(value)
 
 app.get('/api/products', async (req, res) => {
-  const rows = await getProducts()
+  const { supplier_id: supplierId, max_quantity: maxQuantity } = req.query
+
+  for (const value of [supplierId, maxQuantity]) {
+    if (value !== undefined && !isWholeNumber(value)) {
+      return res.status(400).json({ error: `Invalid filter value ${value}` })
+    }
+  }
+  const rows = await getProducts({ supplierId, maxQuantity })
   const products = rows.map(({ supplier, ...product }) => product)
   res.json(products)
 })
