@@ -1,0 +1,5 @@
+product list 
+product show 2
+product add "Morot" "Orange och avlång" 1 400 1
+supplier list 
+product show 77

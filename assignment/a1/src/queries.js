@@ -23,6 +23,19 @@ export async function getProduct(id) {
   return rows[0]
 }
 
+export async function getProductSupplier(id) {
+  const [rows] = await pool.query(
+    `
+        SELECT supplier.id, supplier.name, supplier.email
+        FROM product
+        JOIN supplier ON product.supplier_id = supplier.id
+        WHERE product.id = ?
+    `,
+    [id]
+  )
+  return rows[0]
+}
+
 export async function getSuppliers() {
   const [rows] = await pool.query('SELECT * FROM supplier ORDER BY id')
   return rows
