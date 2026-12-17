@@ -89,3 +89,8 @@ export async function deleteFilm(id) {
   const [result] = await pool.query('DELETE FROM film WHERE id = ?', [id])
   return result.affectedRows
 }
+
+export async function getDirector(id) {
+  const [rows] = await pool.query('SELECT * FROM director WHERE id = ?', [id])
+  return rows[0]
+}

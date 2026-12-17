@@ -1,11 +1,32 @@
 import express from 'express'
-import { filterFilms, getFilm, getDirectors, addFilm, updateFilm, deleteFilm } from './film.js'
+import { validateFilm } from './validate.js'
+import {
+  filterFilms,
+  getFilm,
+  getDirectors,
+  addFilm,
+  updateFilm,
+  deleteFilm,
+  getDirector,
+} from './film.js'
 
 const router = express.Router()
 
 /** A whole number from the URL, or undefined when it is not one. */
 function toId(value) {
   return /^\d+$/.test(value) ? Number(value) : undefined
+}
+
+/** What is wrong with a film in the body, or undefined when it can be saved. */
+async function filmError(film) {
+  const error = validateFilm(film)
+  if (error) {
+    return error
+  }
+  if (!(await getDirector(film.director_id))) {
+    return `Director ${film.director_id} not found`
+  }
+  return undefined
 }
 
 router.get('/films/:id', async (req, res) => {
@@ -48,6 +69,10 @@ router.get('/films', async (req, res) => {
 })
 
 router.post('/films', async (req, res) => {
+  const error = await filmError(req.body)
+  if (error) {
+    return res.status(400).json({ error })
+  }
   const id = await addFilm(req.body)
   res.location(`/api/films/${id}`)
   res.status(201).json(await getFilm(id))
@@ -57,6 +82,10 @@ router.put('/films/:id', async (req, res) => {
   const id = toId(req.params.id)
   if (id === undefined) {
     return res.status(400).json({ error: 'The id must be a whole number' })
+  }
+  const error = await filmError(req.body)
+  if (error) {
+    return res.status(400).json({ error })
   }
   const found = await updateFilm(id, req.body)
   if (found === 0) {
