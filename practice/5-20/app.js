@@ -1,10 +1,12 @@
 import express from 'express'
 import api from './src/api.js'
 import reviews from './src/reviews.js'
+import helmet from 'helmet'
 
 const app = express()
 const port = process.env.PORT ?? 3000
 
+app.use(helmet())
 app.use(express.json())
 
 app.use((req, res, next) => {
