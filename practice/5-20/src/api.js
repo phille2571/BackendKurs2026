@@ -1,5 +1,6 @@
 import express from 'express'
 import { validateFilm } from './validate.js'
+import { login, requireLogin } from './auth.js'
 import {
   filterFilms,
   getFilm,
@@ -16,6 +17,14 @@ const router = express.Router()
 function toId(value) {
   return /^\d+$/.test(value) ? Number(value) : undefined
 }
+
+router.post('/login', async (req, res) => {
+  const token = await login(req.body?.username, req.body?.password)
+  if (!token) {
+    return res.status(401).json({ error: 'Wrong username or password' })
+  }
+  res.json({ token })
+})
 
 /** What is wrong with a film in the body, or undefined when it can be saved. */
 async function filmError(film) {
@@ -68,7 +77,7 @@ router.get('/films', async (req, res) => {
   res.json(await filterFilms(filter))
 })
 
-router.post('/films', async (req, res) => {
+router.post('/films', requireLogin, async (req, res) => {
   const error = await filmError(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -78,7 +87,7 @@ router.post('/films', async (req, res) => {
   res.status(201).json(await getFilm(id))
 })
 
-router.put('/films/:id', async (req, res) => {
+router.put('/films/:id', requireLogin, async (req, res) => {
   const id = toId(req.params.id)
   if (id === undefined) {
     return res.status(400).json({ error: 'The id must be a whole number' })
@@ -94,7 +103,7 @@ router.put('/films/:id', async (req, res) => {
   res.json(await getFilm(id))
 })
 
-router.delete('/films/:id', async (req, res) => {
+router.delete('/films/:id', requireLogin, async (req, res) => {
   const id = toId(req.params.id)
   if (id === undefined) {
     return res.status(400).json({ error: 'The id must be a whole number' })
