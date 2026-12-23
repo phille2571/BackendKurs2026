@@ -44,3 +44,15 @@ echo
 echo '--- DELETE /films/1 without a token: 401'
 curl -s -i -X DELETE "$url/films/1"
 echo
+
+echo '--- GET /reviews: only the reviews of anna'
+curl -s -H "$auth" "$url/reviews"
+echo
+
+echo '--- POST /reviews'
+curl -s -X POST -H "$auth" -H 'Content-Type: application/json' -d '{"film_id":6,"stars":4}' "$url/reviews"
+echo
+
+echo '--- GET /reviews/3, a review of ben: 404'
+curl -s -i -H "$auth" "$url/reviews/3"
+echo

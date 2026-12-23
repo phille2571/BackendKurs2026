@@ -1,5 +1,6 @@
 import express from 'express'
 import api from './src/api.js'
+import reviews from './src/reviews.js'
 
 const app = express()
 const port = process.env.PORT ?? 3000
@@ -12,6 +13,7 @@ app.use((req, res, next) => {
 })
 
 app.use('/api', api)
+app.use('/api/reviews', reviews)
 
 // Every other path: 404 with an error as JSON
 app.use((req, res) => {

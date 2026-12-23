@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS review;
 DROP TABLE IF EXISTS film;
 DROP TABLE IF EXISTS director;
 DROP TABLE IF EXISTS user;
@@ -40,3 +41,21 @@ CREATE TABLE user (
 INSERT INTO user (username, password) VALUES
   ('anna', '$2b$10$utCiqD6lcZRfqNWr3rWxc.a4XRjONcgR7Jwl8qzm399QXq4mvMKli'),
   ('ben', '$2b$10$BWx9GtdFeh.NfFb0YREDw.C6VBrJxII0nV4.q2s/kEPp0Eo7j20km');
+
+  -- Each review belongs to a user, who alone can see it.
+CREATE TABLE review (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  film_id INT NOT NULL,
+  user_id INT NOT NULL,
+  stars INT NOT NULL,
+  text VARCHAR(200) NOT NULL DEFAULT '',
+  FOREIGN KEY (film_id) REFERENCES film (id),
+  FOREIGN KEY (user_id) REFERENCES user (id)
+);
+
+INSERT INTO review (film_id, user_id, stars, text) VALUES
+  (1, 1, 5, 'The bathhouse!'),
+  (5, 1, 4, 'Chess with Death'),
+  (3, 2, 4, 'Sacramento'),
+  (2, 2, 5, 'The cat bus');
+
