@@ -23,3 +23,15 @@ export async function agentExists(id) {
     return rows.length > 0
 }
 
+export async function updateMission(id, { codename, location, danger, briefing, agent_id}) {
+    const [result] = await pool.query(
+        'UPDATE mission SET codename = ?, location = ?, danger = ?, briefing = ?, agent_id = ? WHERE id = ?', 
+        [codename, location, danger, briefing, agent_id, id]
+    )
+    return result.affectedRows
+}
+
+export async function deleteMission(id) {
+    const [result] = await pool.query('DELETE FROM mission WHERE id = ?', [id])
+    return result.affectedRows
+}
